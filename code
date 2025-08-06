@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizSpace Portal - Commercial Real Estate Matching</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="text-3xl">🏢</div>
+                    <h1 class="text-3xl font-bold text-gray-900">BizSpace Portal</h1>
+                    <span class="text-gray-500">Find Your Perfect Commercial Match</span>
+                </div>
+               
+                <nav class="flex items-center space-x-6">
+                    <button onclick="showBrowse()" id="browseBtn" class="px-4 py-2 rounded-lg bg-blue-100 text-blue-700">
+                        Browse Businesses
+                    </button>
+                    <button onclick="showCreate()" id="createBtn" class="px-4 py-2 rounded-lg text-gray-600 hover:text-gray-900 flex items-center space-x-2">
+                        <span>➕</span>
+                        <span>Create Profile</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Browse View -->
+        <div id="browseView">
+            <!-- Search and Filters -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <div class="flex flex-col lg:flex-row gap-4">
+                    <div class="flex-1 relative">
+                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">🔍</span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search businesses, categories, or locations..."
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            onkeyup="filterBusinesses()"
+                        />
+                    </div>
+                   
+                    <div class="flex items-center space-x-4">
+                        <select id="categoryFilter" onchange="filterBusinesses()" class="border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="all">All Categories</option>
+                            <option value="Retail">Retail</option>
+                            <option value="Office">Office</option>
+                            <option value="Restaurant">Restaurant</option>
+                            <option value="Service">Service</option>
+                            <option value="Industrial">Industrial</option>
+                            <option value="Other">Other</option>
+                        </select>
+                       
+                        <button class="flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-lg transition-colors">
+                            <span>🔧</span>
+                            <span>More Filters</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Stats -->
+            <div class="mb-6">
+                <p id="resultsCount" class="text-gray-600">Showing businesses...</p>
+            </div>
+
+            <!-- Business Cards Grid -->
+            <div id="businessGrid" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                <!-- Business cards will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Create Profile View -->
+        <div id="createView" class="hidden">
+            <div class="bg-white rounded-xl shadow-2xl max-w-4xl mx-auto p-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Create Business Profile</h2>
+               
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Business Name *</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter business name" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Category *</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option>Select category</option>
+                                <option>Retail</option>
+                                <option>Office</option>
+                                <option>Restaurant</option>
+                                <option>Service</option>
+                                <option>Industrial</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Business Description *</label>
+                        <textarea rows="4" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Describe your business and what type of space you're looking for..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Desired Space Size *</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., 1,200 - 1,800 sq ft" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Monthly Budget *</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., $4,000 - $6,000/month" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Preferred Location *</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., Downtown, Business District" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Move-in Timeline *</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option>Select timeline</option>
+                                <option>Within 1 month</option>
+                                <option>Within 3 months</option>
+                                <option>Within 6 months</option>
+                                <option>Flexible</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4 pt-6">
+                        <button onclick="submitProfile()" class="flex-1 gradient-bg text-white py-3 px-6 rounded-lg hover:opacity-90 transition-all duration-300 font-semibold">
+                            Create Profile
+                        </button>
+                        <button onclick="showBrowse()" class="flex-1 border-2 border-gray-300 text-gray-700 py-3 px-6 rounded-lg hover:border-gray-400 hover:bg-gray-50 transition-all duration-300 font-semibold">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Profile Modal -->
+        <div id="profileModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-screen overflow-y-auto">
+                <div id="profileContent">
+                    <!-- Profile content will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample business data
+        const businesses = [
+            {
+                id: 1,
+                businessName: "Downtown Coffee Shop",
+                industry: "Restaurant",
+                description: "Established coffee shop seeking prime retail location with high foot traffic and morning commuters.",
+                avatar: "☕",
+                establishedYear: 2019,
+                employees: "5-10",
+                creditScore: "Excellent (750+)",
+                monthlyRevenue: "$35,000 - $50,000",
+                desiredLocation: "Downtown, High traffic areas",
+                spaceSize: "1,200 - 1,800 sq ft",
+                budget: "$4,000 - $6,000/month",
+                moveInDate: "Within 3 months",
+                requirements: ["Ground floor", "Window frontage", "Nearby parking", "Kitchen space"],
+                references: ["Previous landlord", "Bank statements", "Business license"],
+                rating: 4.8,
+                reviews: 23,
+                verified: true,
+                featured: true
+            },
+            {
+                id: 2,
+                businessName: "Tech Startup Office",
+                industry: "Office",
+                description: "Growing technology company looking for modern office space with flexible layout and growth potential.",
+                avatar: "💻",
+                establishedYear: 2020,
+                employees: "15-25",
+                creditScore: "Good (720)",
+                monthlyRevenue: "$80,000 - $150,000",
+                desiredLocation: "Business parks, Office districts",
+                spaceSize: "2,500 - 4,000 sq ft",
+                budget: "$8,000 - $15,000/month",
+                moveInDate: "Within 6 months",
+                requirements: ["High-speed internet", "Conference rooms", "Open layout", "Parking"],
+                references: ["Current landlord", "Financial statements", "Client references"],
+                rating: 4.9,
+                reviews: 31,
+                verified: true,
+                featured: false
+            },
+            {
+                id: 3,
+                businessName: "Fitness Studio",
+                industry: "Service",
+                description: "Health and wellness studio specializing in group fitness classes and personal training sessions.",
+                avatar: "🏋️",
+                establishedYear: 2021,
+                employees: "3-8",
+                creditScore: "Good (710)",
+                monthlyRevenue: "$25,000 - $40,000",
+                desiredLocation: "Suburban areas, Strip malls",
+                spaceSize: "2,000 - 3,000 sq ft",
+                budget: "$5,000 - $8,000/month",
+                moveInDate: "Within 4 months",
+                requirements: ["Ground floor", "Natural lighting", "Sound insulation", "Changing rooms"],
+                references: ["Business bank statements", "Insurance docs", "Previous lease"],
+                rating: 4.7,
+                reviews: 18,
+                verified: true,
+                featured: false
+            },
+            {
+                id: 4,
+                businessName: "Auto Repair Shop",
+                industry: "Industrial",
+                description: "Established automotive service center seeking larger facility with multiple service bays and customer access.",
+                avatar: "🔧",
+                establishedYear: 2015,
+                employees: "6-12",
+                creditScore: "Excellent (780)",
+                monthlyRevenue: "$60,000 - $100,000",
+                desiredLocation: "Industrial zones, Main roads",
+                spaceSize: "4,000 - 6,000 sq ft",
+                budget: "$6,000 - $10,000/month",
+                moveInDate: "Within 2 months",
+                requirements: ["Vehicle access", "Service bays", "Parts storage", "Customer area"],
+                references: ["7+ years lease history", "Financial records", "Certifications"],
+                rating: 4.6,
+                reviews: 42,
+                verified: true,
+                featured: true
+            },
+            {
+                id: 5,
+                businessName: "Boutique Store",
+                industry: "Retail",
+                description: "Curated retail boutique looking for upscale storefront in high-traffic shopping area with visibility.",
+                avatar: "🛍️",
+                establishedYear: 2018,
+                employees: "2-6",
+                creditScore: "Good (730)",
+                monthlyRevenue: "$30,000 - $45,000",
+                desiredLocation: "Shopping centers, Main streets",
+                spaceSize: "1,000 - 1,500 sq ft",
+                budget: "$4,000 - $7,000/month",
+                moveInDate: "Within 5 months",
+                requirements: ["Street-level", "Large windows", "Storage space", "Fitting area"],
+                references: ["Retail experience", "Supplier relationships", "Financial statements"],
+                rating: 4.5,
+                reviews: 16,
+                verified: true,
+                featured: false
+            }
+        ];
+
+        let filteredBusinesses = businesses;
+
+        function showBrowse() {
+            document.getElementById('browseView').classList.remove('hidden');
+            document.getElementById('createView').classList.add('hidden');
+            document.getElementById('browseBtn').classList.add('bg-blue-100', 'text-blue-700');
+            document.getElementById('browseBtn').classList.remove('text-gray-600');
+            document.getElementById('createBtn').classList.remove('bg-blue-100', 'text-blue-700');
+            document.getElementById('createBtn').classList.add('text-gray-600');
+        }
+
+        function showCreate() {
+            document.getElementById('browseView').classList.add('hidden');
+            document.getElementById('createView').classList.remove('hidden');
+            document.getElementById('createBtn').classList.add('bg-blue-100', 'text-blue-700');
+            document.getElementById('createBtn').classList.remove('text-gray-600');
+            document.getElementById('browseBtn').classList.remove('bg-blue-100', 'text-blue-700');
+            document.getElementById('browseBtn').classList.add('text-gray-600');
+        }
+
+        function filterBusinesses() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const selectedCategory = document.getElementById('categoryFilter').value;
+
+            filteredBusinesses = businesses.filter(business => {
+                const matchesSearch = business.businessName.toLowerCase().includes(searchTerm) ||
+                                     business.industry.toLowerCase().includes(searchTerm) ||
+                                     business.description.toLowerCase().includes(searchTerm);
+                const matchesCategory = selectedCategory === 'all' || business.industry === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            renderBusinesses();
+            updateResultsCount();
+        }
+
+        function renderBusinesses() {
+            const grid = document.getElementById('businessGrid');
+           
+            if (filteredBusinesses.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-6xl mb-4">🔍</div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No businesses found</h3>
+                        <p class="text-gray-600">Try adjusting your search terms or filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredBusinesses.map(business => `
+                <div class="bg-white rounded-xl shadow-lg card-hover border border-gray-100 overflow-hidden">
+                    <div class="relative">
+                        ${business.featured ? '<div class="absolute top-3 left-3 gradient-bg text-white px-3 py-1 rounded-full text-xs font-semibold z-10">Featured</div>' : ''}
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="text-4xl">${business.avatar}</div>
+                                    <div>
+                                        <h3 class="font-bold text-xl text-gray-900 flex items-center gap-2">
+                                            ${business.businessName}
+                                            ${business.verified ? '<div class="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center"><div class="w-2 h-2 bg-white rounded-full"></div></div>' : ''}
+                                        </h3>
+                                        <p class="text-purple-600 font-medium">${business.industry}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                        <span class="text-gray-400 hover:text-red-500">♥</span>
+                                    </button>
+                                    <button class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                        <span class="text-gray-400 hover:text-blue-500">💬</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p class="text-gray-600 mb-4">${business.description}</p>
+
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-gray-400">📍</span>
+                                    <span class="text-sm text-gray-600">${business.desiredLocation}</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-gray-400">🏢</span>
+                                    <span class="text-sm text-gray-600">${business.spaceSize}</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-gray-400">💰</span>
+                                    <span class="text-sm text-gray-600">${business.budget}</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-gray-400">⏰</span>
+                                    <span class="text-sm text-gray-600">${business.moveInDate}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-yellow-400">⭐</span>
+                                    <span class="font-semibold text-gray-900">${business.rating}</span>
+                                    <span class="text-gray-500 text-sm">(${business.reviews} reviews)</span>
+                                </div>
+                                <button onclick="showProfile(${business.id})" class="gradient-bg text-white px-4 py-2 rounded-lg hover:opacity-90 transition-all duration-300 flex items-center space-x-2">
+                                    <span>👁</span>
+                                    <span>View Profile</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateResultsCount() {
+            const searchTerm = document.getElementById('searchInput').value;
+            const selectedCategory = document.getElementById('categoryFilter').value;
+           
+            let text = `Showing ${filteredBusinesses.length} businesses`;
+            if (searchTerm) text += ` matching "${searchTerm}"`;
+            if (selectedCategory !== 'all') text += ` in ${selectedCategory}`;
+           
+            document.getElementById('resultsCount').textContent = text;
+        }
+
+        function showProfile(businessId) {
+            const business = businesses.find(b => b.id === businessId);
+            if (!business) return;
+
+            const modal = document.getElementById('profileModal');
+            const content = document.getElementById('profileContent');
+           
+            content.innerHTML = `
+                <div class="relative gradient-bg text-white p-8">
+                    <button onclick="closeProfile()" class="absolute top-4 right-4 text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition-colors">
+                        ✕
+                    </button>
+                   
+                    <div class="flex items-center space-x-6">
+                        <div class="text-6xl">${business.avatar}</div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2 flex items-center gap-3">
+                                ${business.businessName}
+                                ${business.verified ? '<div class="w-6 h-6 bg-white bg-opacity-20 rounded-full flex items-center justify-center"><div class="w-3 h-3 bg-white rounded-full"></div></div>' : ''}
+                            </h2>
+                            <p class="text-xl opacity-90">${business.industry}</p>
+                            <div class="flex items-center space-x-4 mt-3">
+                                <div class="flex items-center space-x-1">
+                                    <span class="text-yellow-300">⭐</span>
+                                    <span class="font-semibold">${business.rating}</span>
+                                    <span class="opacity-80">(${business.reviews} reviews)</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span>👥</span>
+                                    <span>${business.employees} employees</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">Business Details</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Established:</span>
+                                    <span class="font-semibold">${business.establishedYear}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Employees:</span>
+                                    <span class="font-semibold">${business.employees}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Credit Score:</span>
+                                    <span class="font-semibold text-green-600">${business.creditScore}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Monthly Revenue:</span>
+                                    <span class="font-semibold">${business.monthlyRevenue}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">Space Requirements</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Desired Location:</span>
+                                    <span class="font-semibold">${business.desiredLocation}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Space Size:</span>
+                                    <span class="font-semibold">${business.spaceSize}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Budget:</span>
+                                    <span class="font-semibold text-green-600">${business.budget}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Move-in Date:</span>
+                                    <span class="font-semibold">${business.moveInDate}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Description</h3>
+                        <p class="text-gray-700 leading-relaxed">${business.description}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">Requirements</h3>
+                            <ul class="space-y-2">
+                                ${business.requirements.map(req => `
+                                    <li class="flex items-center space-x-2">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                        <span class="text-gray-700">${req}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">References Available</h3>
+                            <ul class="space-y-2">
+                                ${business.references.map(ref => `
+                                    <li class="flex items-center space-x-2">
+                                        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                        <span class="text-gray-700">${ref}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4 mt-8 pt-6 border-t border-gray-200">
+                        <button class="flex-1 gradient-bg text-white py-3 px-6 rounded-lg hover:opacity-90 transition-all duration-300 font-semibold">
+                            Contact Business
+                        </button>
+                        <button class="flex-1 border-2 border-gray-300 text-gray-700 py-3 px-6 rounded-lg hover:border-gray-400 hover:bg-gray-50 transition-all duration-300 font-semibold">
+                            Save to Favorites
+                        </button>
+                    </div>
+                </div>
+            `;
+           
+            modal.classList.remove('hidden');
+        }
+
+        function closeProfile() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        function submitProfile() {
+            alert('Profile submitted! In a real application, this would save to a database.');
+            showBrowse();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            renderBusinesses();
+            updateResultsCount();
+        });
+    </script>
+</body>
+</html>
